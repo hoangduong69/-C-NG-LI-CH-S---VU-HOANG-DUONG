@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ôn tập Lịch sử 12 – Quiz</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#172033;--muted:#64748b;--line:#e2e8f0;--accent:#315ee7;--good:#15803d;--bad:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#172554;color:#fff;padding:22px 16px}header .wrap,main{max-width:900px;margin:auto}h1{font-size:clamp(22px,4vw,30px);margin:0 0 5px}header p{margin:0;color:#dbeafe}
+main{padding:18px 14px 50px}.toolbar,.panel,.question{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 16px #0f172a0a}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+button,select{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px 14px;background:#fff;color:var(--text)}
+button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px}.progress{height:8px;background:#e8edf5;border-radius:99px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+.kicker{font-size:13px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}.qtext{font-size:18px;font-weight:700;margin:8px 0 14px}
+.option{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);padding:12px;border-radius:12px;margin:9px 0;cursor:pointer}
+.option:hover{border-color:#9aadef;background:#f8faff}.option input{margin-top:5px;accent-color:var(--accent)}.option.correct{border-color:#86efac;background:#f0fdf4}.option.wrong{border-color:#fca5a5;background:#fef2f2}
+.feedback{margin-top:12px;padding:12px;border-radius:10px;background:#f1f5f9}.feedback.good{background:#f0fdf4;color:#166534}.feedback.bad{background:#fef2f2;color:#991b1b}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.hidden{display:none!important}.result{text-align:center}.score{font-size:42px;font-weight:800;color:var(--accent)}
+.small{font-size:13px;color:var(--muted)}.section-title{margin:24px 2px 10px;font-size:19px}.tfrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.tfrow button{flex:1}.tfrow button.selected{background:#e0e7ff;border-color:var(--accent)}
+@media(max-width:560px){.toolbar{align-items:stretch}.toolbar>*{width:100%}.qtext{font-size:17px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Ôn tập cuối học kì – Lịch sử 12</h1><p>Quiz từ các câu hỏi trong ảnh em đã gửi · Làm lại để xáo trộn câu hỏi và đáp án</p></div></header>
+<main>
+ <section class="toolbar">
+  <div><strong id="modeLabel">Trắc nghiệm nhiều lựa chọn</strong><div class="small" id="countLabel">40 câu đọc được từ ảnh</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+   <select id="mode"><option value="mcq">Trắc nghiệm A–D</option><option value="tf">Đúng – Sai (các câu đọc được)</option></select>
+   <button class="primary" id="restart">↻ Làm lại / Đảo câu & đáp án</button>
+  </div>
+ </section>
+ <section class="panel">
+  <div class="stats"><span id="progressText">Câu 1/40</span><span id="scoreText">Đúng: 0</span><span id="answeredText">Đã làm: 0</span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div id="quiz"></div>
+  <div class="actions" id="nav">
+   <button id="prev">← Câu trước</button><button class="primary" id="check">Chốt đáp án</button><button id="next" disabled>Câu tiếp →</button>
+  </div>
+ </section>
+ <section class="panel result hidden" id="result">
+  <div class="kicker">Kết quả lượt làm</div><div class="score" id="finalScore">0/40</div><p id="resultText"></p>
+  <button class="primary" id="again">Làm lượt mới – xáo trộn</button>
+  <button id="review">Xem câu sai</button>
+ </section>
+ <p class="small">Lưu ý: một vài phần chữ trong ảnh bị khuất hoặc không đủ lựa chọn nên chưa đưa vào bộ câu hỏi. Đáp án được biên soạn theo nội dung đề cương nhìn rõ; nếu em phát hiện câu nào cần sửa, gửi anh số câu nhé.</p>
+</main>
+<script>
+const MCQ = [
+[1,"Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam nổ ra trong bối cảnh quốc tế nào sau đây?",["Phe Đồng minh vừa được thành lập và tuyên chiến với phát xít.","Quân phiệt Nhật Bản đầu hàng Đồng minh vô điều kiện.","Chiến tranh lạnh bùng nổ và lôi kéo nhiều quốc gia tham chiến.","Đức mở cuộc tấn công Liên Xô, bị Hồng quân Liên Xô đánh bại."],1],
+[2,"Sự kiện nào đánh dấu sự ra đời của nước Việt Nam Dân chủ Cộng hòa được thành lập?",["Hồ Chí Minh đọc Tuyên ngôn độc lập (2/9/1945).","Đại hội quốc dân họp ở Tân Trào (8/1945).","Hội nghị đại biểu toàn quốc của Đảng (8/1945).","Tiến hành Tổng tuyển cử bầu Quốc hội (1/1946)."],0],
+[3,"Trong hai ngày 16 và 17/8/1945, Đại hội Quốc dân tại Tân Trào (Tuyên Quang) đã làm gì?",["Cử ra Ủy ban Dân tộc giải phóng Việt Nam.","Thông qua bản Quân lệnh số 1, phát lệnh tổng khởi nghĩa.","Phát động cao trào kháng Nhật cứu nước trên toàn quốc.","Thông qua kế hoạch lãnh đạo toàn dân Tổng khởi nghĩa."],0],
+[4,"Chiến dịch tấn công lớn đầu tiên của quân dân Việt Nam trong cuộc kháng chiến chống thực dân Pháp (1945–1954) là chiến dịch nào?",["Việt Bắc.","Điện Biên Phủ.","Biên giới.","Hồ Chí Minh."],2],
+[5,"Trong cuộc kháng chiến chống thực dân Pháp (1945–1954), chiến thắng nào làm phá sản kế hoạch “đánh nhanh thắng nhanh” của Pháp?",["Tây Bắc.","Biên giới.","Thượng Lào.","Việt Bắc."],3],
+[6,"Nhận xét nào sau đây phản ánh đúng về bối cảnh Việt Nam năm đầu tiên sau Cách mạng tháng Tám năm 1945?",["Thực dân Anh hỗ trợ thực dân Pháp quay trở lại xâm lược Việt Nam.","Sự đối đầu giữa hai cực Xô – Mỹ tác động lớn đến cách mạng Việt Nam.","Đảng Cộng sản Việt Nam trở thành đảng cầm quyền, lãnh đạo cách mạng.","Các nước trong hệ thống xã hội chủ nghĩa ủng hộ phong trào giải phóng dân tộc."],0],
+[7,"Sự kiện nào đánh dấu cuộc kháng chiến chống thực dân Pháp của nhân dân Việt Nam (1945–1954) hoàn toàn thắng lợi?",["Hiệp định Pa-ri được kí kết.","Hiệp định Giơ-ne-vơ được kí kết.","Chiến dịch Tây Nguyên thắng lợi.","Pháp phải đàm phán tại Giơ-ne-vơ."],1],
+[8,"Ngày 18 và 19/12/1946, Hội nghị Ban Thường vụ Trung ương Đảng mở rộng đã quyết định điều gì?",["Kí Hiệp định Sơ bộ với Pháp.","Phát động toàn quốc kháng chiến.","Phản công quân Pháp tại Việt Bắc.","Ra chỉ thị Toàn dân kháng chiến."],1],
+[9,"Đường lối kháng chiến chống thực dân Pháp (1946–1954) của Đảng Cộng sản Đông Dương là gì?",["Toàn dân, toàn diện, trường kì, dựa vào sức mình, tranh thủ sự ủng hộ quốc tế.","Toàn dân, toàn diện, đánh nhanh thắng nhanh, tự lực cánh sinh.","Toàn dân, toàn diện, trường kì, tự lực cánh sinh và tranh thủ sự ủng hộ quốc tế.","Thực hiện song song hai nhiệm vụ cách mạng ở hai miền Nam, Bắc."],2],
+[10,"Nội dung nào sau đây không phải là nguyên nhân dẫn đến thắng lợi của cuộc kháng chiến chống thực dân Pháp của nhân dân Việt Nam (1945–1954)?",["Sự lãnh đạo sáng suốt của Đảng Lao động Việt Nam.","Hậu phương kháng chiến được xây dựng vững chắc.","Sự viện trợ, giúp đỡ của Liên Xô và các nước Tây Âu.","Tinh thần đoàn kết chiến đấu của ba nước Đông Dương."],2],
+[11,"Thắng lợi của cuộc kháng chiến chống thực dân Pháp (1945–1954) có ý nghĩa quốc tế nào sau đây?",["Xóa bỏ hoàn toàn hệ thống thuộc địa của thực dân.","Cổ vũ phong trào giải phóng dân tộc ở các nước thuộc địa.","Làm suy giảm vị trí kinh tế nước Pháp và Mỹ.","Chấm dứt ách thống trị của thực dân Pháp ở các thuộc địa."],1],
+[12,"Nội dung nào sau đây phản ánh đúng ý nghĩa của Chiến thắng Điện Biên Phủ năm 1954 đối với cuộc kháng chiến chống thực dân Pháp của nhân dân Việt Nam?",["Là thắng lợi quân sự lớn nhất trong cuộc kháng chiến chống thực dân Pháp.","Là thắng lợi quân sự đầu tiên của quân dân Việt Nam trong kháng chiến.","Là chiến thắng đưa quân đội Việt Nam giành quyền chủ động trên chiến trường chính Bắc Bộ.","Là chiến thắng mở đầu quá trình làm thất bại hoàn toàn chiến lược “đánh nhanh, thắng nhanh” của Pháp."],0],
+[13,"Trong những năm 1961–1965, quân dân miền Nam Việt Nam chiến đấu chống lại chiến lược chiến tranh nào của Mỹ?",["Chiến tranh cục bộ.","Chiến tranh đặc biệt.","Chiến tranh đơn phương.","Việt Nam hóa chiến tranh."],1],
+[14,"Thắng lợi quân sự nào của quân dân Việt Nam đã buộc Mỹ phải quay lại bàn đàm phán và kí kết Hiệp định Pa-ri về chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam?",["Trận “Điện Biên Phủ trên không”.","Phong trào “Đồng khởi”.","Chiến thắng Ấp Bắc.","Chiến dịch Phước Long đường số 14."],0],
+[15,"Nhận định nào sau đây không đúng về cuộc kháng chiến chống Mỹ, cứu nước (1954–1975) của nhân dân Việt Nam?",["Đẩy mạnh quá trình xây dựng lực lượng, từ đó phát triển thế tiến công chiến lược.","Có sự kết hợp chặt chẽ đấu tranh trên ba mặt trận: chính trị, quân sự và ngoại giao.","Liên Xô ủng hộ Việt Nam đấu tranh vì trật tự thế giới hai cực trong suốt cuộc kháng chiến.","Từ đấu tranh chính trị phát triển lên khởi nghĩa, sau đó là chiến tranh giải phóng."],2],
+[16,"Bài học kinh nghiệm nào sau đây từ cuộc kháng chiến chống Mỹ, cứu nước có thể tiếp tục vận dụng hiệu quả trong công cuộc xây dựng đất nước hiện nay?",["Kết hợp đấu tranh chính trị với binh vận, địch vận.","Kết hợp mặt trận chính diện và sau lưng địch.","Kết hợp vừa đánh vừa đàm, vừa đàm vừa đánh.","Kết hợp sức mạnh dân tộc với sức mạnh thời đại."],3],
+[17,"“Ấp chiến lược” được coi là “xương sống” của chiến lược chiến tranh nào do Mỹ thực hiện ở miền Nam Việt Nam?",["Chiến tranh cục bộ.","“Đông Dương hóa chiến tranh”.","“Chiến tranh đặc biệt”.","“Việt Nam hóa chiến tranh”."],2],
+[18,"Cách mạng tháng Tám (1945) và các cuộc chiến tranh giải phóng dân tộc (1945–1975) ở Việt Nam đều có điểm chung nào?",["Thực hiện đồng thời hai nhiệm vụ chiến lược kháng chiến và kiến quốc.","Chủ động tạo và chớp thời cơ, phát động nhân dân đứng lên giành chính quyền.","Giải quyết đúng đắn mối quan hệ giữa nhiệm vụ dân tộc và nhiệm vụ dân chủ.","Phát huy nghệ thuật khởi nghĩa vũ trang, kết hợp tiến công và nổi dậy."],2],
+[19,"Từ thắng lợi của phong trào Đồng khởi đã đưa đến sự ra đời của tổ chức nào?",["Chính phủ Lâm thời Cộng hòa Việt Nam.","Chính phủ Liên hiệp miền Nam Việt Nam.","Mặt trận Dân tộc giải phóng miền Nam Việt Nam.","Quân Giải phóng nhân dân miền Nam Việt Nam."],2],
+[20,"Vì sao trong thời kì 1954–1975, cách mạng xã hội chủ nghĩa ở miền Bắc có vai trò quyết định nhất đối với sự phát triển của cách mạng cả nước?",["Miền Bắc làm hậu phương lớn cho chiến trường miền Nam đánh Mỹ.","Miền Bắc trực tiếp đánh bại các chiến lược chiến tranh của Mỹ.","Thắng lợi của miền Bắc dẫn đến sự thất bại của Mỹ trên chiến trường.","Miền Bắc có thể hòa bình xây dựng đất nước, phát triển nhanh kinh tế – xã hội."],0],
+[21,"Nội dung nào sau đây là một trong những vai trò của miền Bắc đối với sự nghiệp cách mạng Việt Nam (1954–1975)?",["Xây dựng thành công cơ sở vật chất – kĩ thuật của chủ nghĩa xã hội.","Là hậu phương lớn, chi viện sức người, sức của cho miền Nam.","Trực tiếp đánh thắng các chiến lược chiến tranh của đế quốc Mỹ.","Buộc Mỹ phải tuyên bố “Mỹ hóa” trở lại chiến tranh xâm lược."],1],
+[22,"Địa bàn nào sau đây là một trong những mặt trận quyết liệt nhất trong cuộc chiến đấu bảo vệ Tổ quốc ở vùng biên giới phía Bắc (1979–1989) của quân dân Việt Nam?",["Thổ Chu.","Vị Xuyên.","Tây Ninh.","Hà Tiên."],1],
+[23,"Từ sau năm 1975, Chính phủ Việt Nam đã triển khai hoạt động nào để thực thi chủ quyền đối với quần đảo Hoàng Sa và quần đảo Trường Sa?",["Xây dựng các đặc khu kinh tế.","Xây dựng bia chủ quyền.","Tham gia các khối quân sự khu vực.","Gia nhập tổ chức WTO."],1],
+[24,"Cuộc chiến tranh bảo vệ biên giới phía Tây Nam và biên giới phía Bắc của Việt Nam bùng nổ trong bối cảnh lịch sử nào sau đây?",["Đất nước đang tiến hành đổi mới, cải cách toàn diện.","Xu thế liên kết khu vực và toàn cầu hóa diễn ra mạnh mẽ.","Chiến tranh lạnh giữa Mỹ và Liên Xô hoàn toàn chấm dứt.","Đất nước đã thống nhất và đi lên chủ nghĩa xã hội."],3],
+[25,"Các cuộc kháng chiến bảo vệ Tổ quốc Việt Nam từ năm 1945 để lại bài học kinh nghiệm nào sau đây cho công cuộc bảo vệ đất nước hiện nay?",["Phát huy yếu tố ngoại lực làm nhân tố quyết định sức mạnh bảo vệ Tổ quốc.","Tăng cường sức mạnh quân sự là biện pháp duy nhất để bảo vệ Tổ quốc.","Luôn đẩy mạnh các hoạt động ngoại giao vào mục đích chống đấu tranh quân sự.","Kết hợp sức mạnh dân tộc và thời đại, kết hợp xây dựng và bảo vệ Tổ quốc."],3],
+[26,"Trong những năm 1976–1986, nhân dân Việt Nam thực hiện nhiệm vụ nào sau đây?",["Kháng chiến chống Mỹ, cứu nước.","Kháng chiến chống Pháp.","Đấu tranh giành chính quyền.","Đấu tranh bảo vệ Tổ quốc."],3],
+[27,"Nội dung nào sau đây phản ánh vai trò của khối đại đoàn kết dân tộc Việt Nam trong các cuộc đấu tranh chống ngoại xâm?",["Thể hiện tinh thần tự lực, tự cường của toàn dân tộc.","Là nhân tố duy nhất quyết định thắng lợi trong chiến tranh.","Là nhân tố quyết định xây dựng chiến lược, chiến thuật.","Góp phần tạo nên sức mạnh quyết định cho mọi thắng lợi."],3],
+[28,"Đường lối đổi mới toàn diện và đồng bộ đất nước do Đảng Cộng sản Việt Nam tiến hành lần đầu tiên được thông qua tại Đại hội đại biểu toàn quốc lần thứ mấy?",["Lần thứ IV (1976).","Lần thứ V (1982).","Lần thứ VI (1986).","Lần thứ VII (1991)."],2],
+[29,"Trong công cuộc Đổi mới, để xây dựng nguồn nhân lực chất lượng cao, Việt Nam đã coi lĩnh vực nào sau đây là quốc sách hàng đầu?",["An ninh.","Giáo dục.","Xã hội.","Kinh tế."],1],
+[30,"Trọng tâm của công cuộc Đổi mới ở Việt Nam (từ năm 1986) là tập trung vào lĩnh vực nào?",["Chính trị.","Kinh tế.","Văn hóa.","Tư tưởng."],1],
+[31,"Ý nào sau đây không phải là nội dung đường lối đổi mới đất nước của Đảng Cộng sản Việt Nam giai đoạn 1986–1995?",["Thực hiện chuyển cơ chế tập trung, quan liêu sang cơ chế thị trường.","Xây dựng Nhà nước pháp quyền Việt Nam của dân, do dân, vì dân.","Đổi mới gắn với đẩy mạnh công nghiệp hóa, hiện đại hóa đất nước.","Ổn định tình hình kinh tế – xã hội, từng bước thoát khỏi khủng hoảng."],2],
+[32,"Nội dung nào sau đây là đường lối đổi mới trong hoạt động đối ngoại của Đảng Cộng sản Việt Nam (từ năm 1986 đến năm 1995)?",["Coi trọng đa phương hóa, đa dạng hóa quan hệ đối ngoại.","Tập trung vào giải quyết quan hệ với Liên Xô, Trung Quốc.","Coi quan hệ với Liên Xô là “hòn đá tảng” trong đối ngoại.","Chỉ phát triển quan hệ với Nga và nhóm nước Á – Âu."],0],
+[33,"Nội dung cơ bản của đường lối đổi mới về kinh tế của Đảng Cộng sản Việt Nam giai đoạn 1996–2006 là gì?",["Công nghiệp hóa, ưu tiên phát triển công nghiệp nặng.","Đẩy mạnh công nghiệp hóa và hiện đại hóa đất nước.","Bước đầu xóa bỏ cơ chế quản lí quan liêu và bao cấp.","Xây dựng nền kinh tế kế hoạch hóa tập trung, bao cấp."],1],
+[34,"Công cuộc Đổi mới ở Việt Nam từ tháng 12/1986 không nhằm mục tiêu nào sau đây?",["Thay đổi mục tiêu của chủ nghĩa xã hội.","Để khắc phục những sai lầm, khuyết điểm.","Đẩy cách mạng xã hội chủ nghĩa tiến lên.","Đưa đất nước vượt qua cuộc khủng hoảng."],0],
+[35,"Trong giai đoạn 1986–1995, nội dung chính của đường lối đổi mới về kinh tế ở Việt Nam là gì?",["Đẩy mạnh công nghiệp hóa, hiện đại hóa đất nước, hội nhập quốc tế.","Đổi mới cơ chế quản lí kinh tế, xóa bỏ cơ chế tập trung quan liêu, bao cấp.","Xây dựng và phát triển nền kinh tế thị trường định hướng xã hội chủ nghĩa.","Tích cực hội nhập ngày càng sâu rộng vào kinh tế khu vực và kinh tế thế giới."],1],
+[36,"Phương án nào sau đây không phải là nội dung đường lối đổi mới đất nước của Đảng Cộng sản Việt Nam giai đoạn từ năm 2006 đến nay?",["Kiềm chế lạm phát phi mã, từng bước thoát khỏi khủng hoảng.","Hoàn thiện xây dựng nhà nước pháp quyền xã hội chủ nghĩa.","Chủ động và tích cực hội nhập quốc tế toàn diện và sâu rộng.","Đẩy mạnh công nghiệp hóa, hiện đại hóa gắn với kinh tế tri thức."],0],
+[37,"Trong cuộc đấu tranh chống chiến lược Chiến tranh đặc biệt, thắng lợi nào năm 1963 mở ra khả năng đánh bại chiến lược này?",["Ấp Bắc.","Tây Nguyên.","Vạn Tường.","Phước Long."],0],
+[38,"Trong cuộc kháng chiến chống Mỹ, cứu nước, chiến thắng “Điện Biên Phủ trên không” cuối năm 1972 diễn ra trên địa bàn nào?",["Miền Nam Việt Nam.","Miền Bắc Việt Nam.","Miền Trung nước Lào.","Miền Đông Cam-pu-chia."],1],
+[39,"Hội nghị lần thứ 15 Ban Chấp hành Trung ương Đảng (1959) xác định phương hướng đấu tranh nào sau đây cho cách mạng miền Nam?",["Chuyển trọng tâm sang xây dựng kinh tế xã hội chủ nghĩa.","Chuyển nhiệm vụ giải phóng dân tộc sang cải cách kinh tế.","Tập trung đấu tranh ngoại giao thay cho đấu tranh chính trị.","Sử dụng bạo lực cách mạng để chống Mỹ – Diệm."],3],
+[40,"Sau Hiệp định Giơ-ne-vơ, Mỹ dựng lên chính quyền nào ở miền Nam?",["Chính phủ Trần Trọng Kim.","Chính phủ Cách mạng lâm thời.","Chính quyền Ngô Đình Diệm.","Chính quyền Việt Nam Dân chủ Cộng hòa."],2]
+];
+// True/false section: factual propositions transcribed from the photographed source.
+const TF = [
+{n:1,q:"Đọc tư liệu về việc chuyển phương châm tác chiến từ “đánh nhanh thắng nhanh” sang “đánh chắc tiến chắc” trong chiến dịch Điện Biên Phủ.",s:[
+["Theo đoạn tư liệu, phương án chỉ đạo quân sự cần bảo đảm triệt để chấp hành mệnh lệnh rút lui như mệnh lệnh quân sự.",false],
+["Cần chuyển từ “đánh nhanh, thắng nhanh” sang “đánh chắc, tiến chắc” để bảo đảm đánh chắc thắng.",true],
+["Theo phương châm mới, cần kéo pháo ra khỏi trận địa để bố trí lại lực lượng, bảo đảm thành công của chiến dịch.",true],
+["Cần lui toàn bộ quân đội về hậu phương, thay đổi lực lượng để phục vụ phương châm mới của chiến dịch.",false]
+]},
+{n:2,q:"Dựa vào bảng dữ liệu về một số thắng lợi quân sự tiêu biểu của quân dân Việt Nam trong kháng chiến chống Pháp (1945–1954).",s:[
+["Trong suốt tiến trình kháng chiến chống Pháp (1945–1954), quân đội Việt Nam đã chủ động mở ba chiến dịch Việt Bắc, Biên giới và Điện Biên Phủ.",true],
+["Chiến dịch Việt Bắc 1947 và chiến dịch Biên giới 1950 có sự khác biệt về loại hình chiến dịch.",true],
+["Chiến dịch Biên giới thu đông 1950 và Điện Biên Phủ 1954 có sự tương đồng về lực lượng lãnh đạo, mức độ huy động lực lượng và kết quả cuối cùng.",false],
+["Chiến dịch Điện Biên Phủ là thắng lợi quân sự lớn nhất của ta trong kháng chiến chống Pháp và là thắng lợi trực tiếp kết thúc cuộc kháng chiến chống Pháp.",true]
+]},
+{n:3,q:"Đọc tư liệu về thắng lợi của cuộc chiến tranh bảo vệ Tổ quốc ở biên giới Tây Nam.",s:[
+["Cuộc chiến tranh bảo vệ Tổ quốc ở biên giới Tây Nam nhân dân Việt Nam đã làm thất bại âm mưu của tập đoàn Pôn Pốt, Ieng Sary.",true],
+["Cuộc chiến tranh bảo vệ biên giới Tây Nam đã thể hiện tình đoàn kết cao cả của nhân dân Việt Nam với nhân dân Campuchia.",true],
+["Cuộc chiến đấu bảo vệ biên giới Tây Nam chống lại hành động xâm lược, phá hoại của chính quyền Bắc Kinh.",false],
+["Cuộc chiến đấu bảo vệ Tổ quốc của nhân dân Việt Nam đã để lại bài học về xây dựng nền quốc phòng toàn dân và tăng cường hợp tác quốc tế.",true]
+]},
+{n:4,q:"Đọc tư liệu về Nghị quyết 15 (1-1959) xác định nhiệm vụ cách mạng miền Nam.",s:[
+["Đoạn tư liệu đề cập đến nhiệm vụ cơ bản của cách mạng miền Nam Việt Nam trong cuộc kháng chiến chống Mỹ, cứu nước.",true],
+["Nghị quyết 15 do Đảng Cộng sản Đông Dương đề ra, xác định nhiệm vụ cơ bản là tiếp tục cách mạng dân tộc dân chủ nhân dân ở miền Nam.",false],
+["Trong kháng chiến chống Mỹ, cách mạng miền Nam góp phần thực hiện thắng lợi các nhiệm vụ chiến lược của cách mạng hai miền Nam – Bắc.",true],
+["Nghị quyết 15 là kết quả quan trọng của đường lối cách mạng miền Nam về sử dụng bạo lực cách mạng sau Hiệp định Giơ-ne-vơ 1954.",true]
+]},
+{n:5,q:"Đọc tư liệu về cuộc chiến đấu bảo vệ biên giới Tây Nam và hành động của tập đoàn Pôn Pốt.",s:[
+["Theo đoạn tư liệu, chính quyền Pôn Pốt ở Campuchia đã xâm phạm vùng biên giới Tây Nam của Việt Nam.",true],
+["Cuộc đấu tranh bảo vệ biên giới Tây Nam của Việt Nam đã tạo thời cơ thuận lợi cho nhân dân Campuchia lật đổ ách cai trị của tập đoàn Pôn Pốt.",true],
+["Cuộc chiến đấu bảo vệ biên giới Tây Nam mang tính chất là cuộc chiến tranh ủy nhiệm.",false],
+["Đoạn trích cho thấy sức mạnh chính nghĩa của dân tộc Việt Nam, vừa bảo vệ vững chắc Tổ quốc, vừa góp phần duy trì hòa bình và ổn định khu vực.",true]
+]},
+{n:6,q:"Đọc tư liệu về mối quan hệ giữa đổi mới kinh tế và đổi mới chính trị.",s:[
+["Đảng Cộng sản Việt Nam xác định đổi mới kinh tế là nhiệm vụ trọng tâm, là điều kiện thuận lợi để đổi mới chính trị.",true],
+["Cần ưu tiên đổi mới kinh tế trước vì chỉ có thể đổi mới các lĩnh vực khác sau khi đã xây dựng hoàn thiện điều kiện vật chất kĩ thuật cho chủ nghĩa xã hội.",false],
+["Đảng Cộng sản Việt Nam đặc biệt quan tâm nhận thức và giải quyết đúng đắn mối quan hệ giữa đổi mới kinh tế và đổi mới chính trị.",true],
+["Thực tiễn cho thấy Đảng Cộng sản Việt Nam có những bước đi phù hợp trong đổi mới chính trị, thận trọng nhưng không bảo thủ, trì trệ.",true]
+]}
+];
+let mode="mcq", questions=[], index=0, answers={}, checked=false, reviewOnly=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function start(newMode=mode,onlyWrong=false){
+ mode=newMode;reviewOnly=onlyWrong;
+ let source=mode==="mcq"?MCQ:TF;
+ if(onlyWrong){source=source.filter(q=>answers[q[0]??q.n]!==undefined && answers[q[0]??q.n].correct===false)}
+ questions=shuffle(source.map(q=>{
+  if(mode==="mcq"){let opts=shuffle(q[2].map((text,i)=>({text,correct:i===q[3]})));return {id:q[0],q:q[1],opts}}
+  let statements=shuffle(q.s.map((s,i)=>({text:s[0],correct:s[1],original:i})));
+  return {id:q.n,q:q.q,statements};
+ }));
+ index=0;answers={};checked=false;
+ $("mode").value=mode;$("modeLabel").textContent=mode==="mcq"?"Trắc nghiệm nhiều lựa chọn":"Đúng – Sai";
+ $("countLabel").textContent=questions.length+(mode==="mcq"?" câu trong bộ câu hỏi":" nhóm câu đúng – sai");
+ $("result").classList.add("hidden");$("nav").classList.remove("hidden");render();
+}
+function render(){
+ if(!questions.length){$("quiz").innerHTML="<p>Không có câu sai trong phần đã chọn. Giỏi lắm!</p>";$("nav").classList.add("hidden");$("result").classList.remove("hidden");$("finalScore").textContent="0";return}
+ const q=questions[index], key=q.id, saved=answers[key];
+ $("progressText").textContent=`Câu ${index+1}/${questions.length}`;
+ $("scoreText").textContent=`Đúng: ${Object.values(answers).filter(a=>a.correct).length}`;
+ $("answeredText").textContent=`Đã làm: ${Object.keys(answers).length}`;
+ $("bar").style.width=`${index/questions.length*100}%`;
+ let html=`<div class="kicker">${mode==="mcq"?"Câu trắc nghiệm":"Nhóm đúng – sai"} · Mã câu trong đề: ${key}</div><div class="qtext">${q.q}</div>`;
+ if(mode==="mcq"){
+  html+=q.opts.map((o,i)=>`<label class="option ${checked&&o.correct?"correct":""} ${checked&&saved?.selected===i&&!o.correct?"wrong":""}"><input type="radio" name="answer" value="${i}" ${saved?.selected===i?"checked":""} ${checked?"disabled":""}><span><b>${"ABCD"[i]}.</b> ${o.text}</span></label>`).join("");
+  if(checked){let correct=q.opts.findIndex(o=>o.correct);html+=`<div class="feedback ${saved.correct?"good":"bad"}">${saved.correct?"Chính xác!":"Chưa chính xác."} Đáp án đúng: <b>${"ABCD"[correct]}</b>.</div>`}
+ }else{
+  html+=q.statements.map((s,i)=>`<div style="border-top:1px solid var(--line);padding:12px 0"><div><b>${i+1}.</b> ${s.text}</div><div class="tfrow"><button data-tf="${i}" data-v="true" class="${saved?.values?.[i]===true?"selected":""}" ${checked?"disabled":""}>Đúng</button><button data-tf="${i}" data-v="false" class="${saved?.values?.[i]===false?"selected":""}" ${checked?"disabled":""}>Sai</button></div>${checked?`<div class="small" style="margin-top:6px">Đáp án: <b>${s.correct?"Đúng":"Sai"}</b></div>`:""}</div>`).join("");
+  if(checked)html+=`<div class="feedback ${saved.correct?"good":"bad"}">${saved.correct?"Chính xác cả nhóm!":"Nhóm này chưa đúng hết."} ${saved.nCorrect}/4 ý đúng.</div>`;
+ }
+ $("quiz").innerHTML=html;
+ $("prev").disabled=index===0;
+ $("check").classList.toggle("hidden",checked);
+ $("next").disabled=!checked;
+ $("next").textContent=index===questions.length-1?"Xem kết quả":"Câu tiếp →";
+ $("quiz").querySelectorAll('input[name="answer"]').forEach(el=>el.addEventListener("change",()=>{q.pending=Number(el.value)}));
+ $("quiz").querySelectorAll("button[data-tf]").forEach(el=>el.addEventListener("click",()=>{q.pending??={};q.pending[el.dataset.tf]=el.dataset.v==="true";renderPendingTF(q)}));
+}
+function renderPendingTF(q){$("quiz").querySelectorAll("button[data-tf]").forEach(el=>{let v=q.pending?.[el.dataset.tf];el.classList.toggle("selected",v!==undefined&&v===(el.dataset.v==="true"))})}
+$("check").onclick=()=>{
+ const q=questions[index];
+ if(mode==="mcq"){
+  let selected=q.pending??Number($('input[name="answer"]:checked')?.value);
+  if(!Number.isInteger(selected)||!q.opts[selected])return alert("Em hãy chọn một đáp án trước nhé!");
+  let correct=q.opts[selected].correct;answers[q.id]={selected,correct};
+ }else{
+  let vals=q.pending??{};
+  if(Object.keys(vals).length!==4)return alert("Em hãy chọn Đúng hoặc Sai cho đủ 4 ý nhé!");
+  let nCorrect=q.statements.filter((s,i)=>vals[i]===s.correct).length;
+  answers[q.id]={values:vals,correct:nCorrect===4,nCorrect};
+ }
+ checked=true;render();
+};
+$("prev").onclick=()=>{if(index>0){index--;checked=!!answers[questions[index].id];render()}};
+$("next").onclick=()=>{if(index<questions.length-1){index++;checked=!!answers[questions[index].id];render()}else finish()};
+function finish(){
+ $("nav").classList.add("hidden");$("result").classList.remove("hidden");
+ let right=Object.values(answers).filter(a=>a.correct).length;
+ $("finalScore").textContent=`${right}/${questions.length}`;
+ $("resultText").textContent=`Em đã hoàn thành ${questions.length} câu. ${right===questions.length?"Xuất sắc!": "Hãy xem lại những câu chưa chắc và thử một lượt xáo trộn mới nhé."}`;
+ $("bar").style.width="100%";
+}
+$("restart").onclick=()=>start($("mode").value);
+$("again").onclick=()=>start(mode);
+$("review").onclick=()=>{let old=answers;let wrong=questions.filter(q=>old[q.id]&&!old[q.id].correct);if(!wrong.length){alert("Không có câu sai trong lượt này!");return}questions=shuffle(wrong);index=0;answers={};checked=false;$("result").classList.add("hidden");$("nav").classList.remove("hidden");$("countLabel").textContent=questions.length+" câu cần ôn lại";render()};
+$("mode").onchange=()=>start($("mode").value);
+start("mcq");
+</script>
+</body>
+</html>
